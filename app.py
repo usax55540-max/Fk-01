@@ -35,7 +35,6 @@ def get_key_row(api_key):
         return c.execute("SELECT * FROM api_keys WHERE api_key=?", (api_key,)).fetchone()
 
 def auth_key_lenient():
-    """Checks key exists and is not admin-blocked, but allows self-revoked keys through (for regenerate)."""
     api_key = request.headers.get("X-API-Key", "")
     row = get_key_row(api_key)
     if not row:
@@ -45,7 +44,6 @@ def auth_key_lenient():
     return row, None
 
 def auth_key():
-    """Strict auth for normal API operations: blocks admin-blocked AND self-revoked keys."""
     row, err = auth_key_lenient()
     if err: return None, err
     if row["revoked"]:
@@ -202,7 +200,7 @@ def api_stats():
     return jsonify(total_orders=total, pending_orders=pending, completed_orders=completed,
                    total_amount_received=amount, bank_name=row["bank_name"])
 
-# ---------- Owner panel ----------
+# ---------- Owner panel (web) ----------
 @app.get("/owner/users")
 def owner_users():
     if not owner_ok(): return jsonify(error="wrong password"), 401
